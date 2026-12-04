@@ -113,6 +113,24 @@ socials: [
 - 想换 giscus：把 `provider` 改成 `giscus`，填 `repoId` / `categoryId`（在 <https://giscus.app> 生成），
   并在仓库 Settings → General 里勾上 Discussions。
 
+## 部署
+
+仓库已配置 GitHub Actions（`.github/workflows/pages.yml`），推到 `main` 会自动部署，约 1 分钟生效。
+
+```powershell
+cd E:\xm2\Fredhardycnm.github.io-main
+git add -A
+git commit -m "update"
+git push
+```
+
+- 线上地址：<https://fredhardycnm.github.io/>
+- 部署进度看仓库的 Actions 页签
+- 如果 `git` 找不到，用完整路径 `C:\Program Files\Git\cmd\git.exe`
+
+注意：这个仓库之前是「GitHub Actions」模式但没有任何工作流，所以 2025-04 之后一直没部署过，
+补上工作流之后才恢复。
+
 ## 本地预览
 
 直接双击 `index.html` 就能看（所有路径都是相对路径）。
