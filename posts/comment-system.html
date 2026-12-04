@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#f1efec">
+    <meta name="description" content="静态博客接评论区的完整踩坑记录：utterances 空白、giscus 发不出去、最后定位到 hosts 劫持引发的 loopback 私有网络拦截。">
+    <title>给静态博客装评论区，我踩了三个坑 · 夕颜韵白</title>
+    <link rel="icon" type="image/png" href="../images/favicon.png">
+    <link rel="stylesheet" href="../css/site.css">
+    <link rel="stylesheet" href="../vendor/highlight-light.css">
+</head>
+
+<body data-page="post" data-base="../">
+    <div id="loader">
+        <div class="loader-mark"></div>
+        <p>LOADING</p>
+    </div>
+
+    <div class="mobile-bar">
+        <span class="mb-title">夕颜韵白</span>
+        <button class="menu-btn" aria-label="打开菜单">☰</button>
+    </div>
+    <div class="mask"></div>
+
+    <div class="layout">
+        <aside class="sidebar" id="sidebar"></aside>
+
+        <main class="content post-page">
+            <article class="card post">
+                <header class="post-header">
+                    <h1>给静态博客装评论区，我踩了三个坑</h1>
+                    <div class="post-meta">
+                        <time datetime="2026-12-05">2026-12-05</time>
+                        <span class="divider">|</span>
+                        <a class="tag" href="../archive.html?tag=%E5%8D%9A%E5%AE%A2">博客</a>
+                        <a class="tag" href="../archive.html?tag=%E5%89%8D%E7%AB%AF">前端</a>
+                        <a class="tag" href="../archive.html?tag=%E8%B8%A9%E5%9D%91">踩坑</a>
+                    </div>
+                </header>
+
+                <div class="post-body">
+                    <p>站是纯静态的，托管在 GitHub Pages 上，没有后端。想加评论区，只剩两条路：要么自己搭个服务，要么把评论托管到 GitHub 上去。我选了后者，然后花了两个小时才让它真正跑起来。</p>
+
+                    <p>记录一下，省得下次重蹈覆辙。</p>
+
+                    <h2>先选型：能用的其实不多</h2>
+                    <p>GitHub 系的评论组件（utterances、giscus、Gitalk）都是同一个思路：浏览器里请求 GitHub 的 API，把评论存进 Issues 或 Discussions。省掉后端，但把「能不能连上 GitHub API」变成了硬依赖。</p>
+
+                    <p>我顺手把几个托管平台从国内线路实测了一遍，结论挺直接：</p>
+
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>目标</th>
+                                <th>DNS 解析</th>
+                                <th>TCP 443</th>
+                                <th>可用</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td><code>*.vercel.app</code></td>
+                                <td>31.13.95.169（Facebook 段，明显污染）</td>
+                                <td>失败</td>
+                                <td>✗</td>
+                            </tr>
+                            <tr>
+                                <td><code>*.workers.dev</code></td>
+                                <td>31.13.112.9（同样被污染）</td>
+                                <td>失败</td>
+                                <td>✗</td>
+                            </tr>
+                            <tr>
+                                <td><code>*.pages.dev</code></td>
+                                <td>解析失败</td>
+                                <td>失败</td>
+                                <td>✗</td>
+                            </tr>
+                            <tr>
+                                <td><code>*.netlify.app</code></td>
+                                <td>13.215.239.219（AWS 真实 IP）</td>
+                                <td>成功</td>
+                                <td>✓</td>
+                            </tr>
+                            <tr>
+                                <td><code>api.leancloud.cn</code></td>
+                                <td>103.41.166.32</td>
+                                <td>成功</td>
+                                <td>✓</td>
+                            </tr>
+                        </tbody>
+                    </table>
+
+                    <p>所以 Vercel / Cloudflare Workers 这条线在国内基本别想，Netlify 是通的。这条结论后面会用到。</p>
+
+                    <h2>坑一：utterances 是一个纯白的框</h2>
+                    <p>最先装的是 utterances，基于 GitHub Issues，只要填仓库名就行，配置最简单。</p>
+
+                    <p>结果评论区一片空白，连错误提示都没有。翻控制台才看到：</p>
+
+                    <pre><code class="language-text">Failed to fetch https://api.github.com/search/issues?q=...
+TypeError: Failed to fetch
+    at utteranc.es/utterances.*.js</code></pre>
+
+                    <p>它确实在请求 GitHub API，而且失败了。当时第一反应是「墙」，但更准确的原因在下一个坑里才浮出来。</p>
+
+                    <h2>坑二：换成 giscus，能显示但发不出去</h2>
+                    <p>giscus 比 utterances 新一些，评论存在 Discussions 里，界面也好看。代价是配置麻烦：要开 Discussions、装 giscus App、再拿到 <code>repoId</code> 和 <code>categoryId</code>。</p>
+
+                    <p>装上之后评论区终于渲染出来了——有输入框、有「使用 GitHub 登录」。登录、打字、点发送……然后什么都没发生。</p>
+
+                    <p>更奇怪的是点「预览」，一直停在「正在加载预览……」。控制台里是这样的：</p>
+
+                    <pre><code class="language-text">Access to fetch at 'https://api.github.com/graphql'
+from origin 'https://giscus.app' has been blocked by CORS policy:
+Permission was denied for this request to access the 'loopback' address space.</code></pre>
+
+                    <p>关键词：<strong>loopback address space</strong>。</p>
+
+                    <h2>根因：hosts 把 GitHub 指到了本机</h2>
+                    <p>看到 loopback 就明白了一半。查了一下：</p>
+
+                    <pre><code class="language-powershell">Resolve-DnsName api.github.com -Type A
+
+Name           IPAddress
+----           ---------
+api.github.com 127.0.0.1</code></pre>
+
+                    <p><code>api.github.com</code> 被解析到 <code>127.0.0.1</code>，而本机 443 端口上跑着 Steam++（Watt Toolkit）的加速器进程。它的做法是改 hosts，把 GitHub 相关域名劫持到本地，由本地进程做转发。</p>
+
+                    <p>问题出在 Chromium 的<strong>私有网络访问（Private Network Access）</strong>策略上：一个来自公网域名（<code>giscus.app</code>）的页面，不允许去请求回环地址（<code>127.0.0.1</code>）。于是请求在浏览器层就被拦了，连转发都到不了。</p>
+
+                    <p>这也顺带解释了坑一：utterances 的 iframe 同样来自公网域名，请求 <code>api.github.com</code> 撞的是同一堵墙。</p>
+
+                    <h2>修复：别用 hosts，用系统代理</h2>
+                    <p>把 Steam++ 的 GitHub 加速关掉，换成真正的系统代理（Clash / V2Ray 之类接管流量）。域名解析到真实 IP，浏览器从公网访问公网，不再触发 loopback 策略。</p>
+
+                    <p>改完刷新，登录、发送、刷新页面——评论出来了， Discussions 里也多了一条记录。</p>
+
+                    <p>这里有个细节：不能只删 hosts 里那一行。删掉之后 <code>api.github.com</code> 解析回真实 IP，但在国内网络环境下它本身也不稳定，还是会失败。要么用代理，要么在国内访客上放弃 GitHub 系评论。</p>
+
+                    <h2>三个坑总结</h2>
+                    <ul>
+                        <li><strong>utterances / giscus / Gitalk 都依赖浏览器直连 <code>api.github.com</code></strong>，这是硬伤，不是配置问题。</li>
+                        <li><strong>hosts 劫持 + 公网组件 = loopback 拦截</strong>，报错会伪装成 CORS，很容易误判成「跨域配置错了」。</li>
+                        <li><strong>Vercel / Workers / Pages 的默认域名在国内基本不可用</strong>，部署前先测 DNS，能省一天时间。</li>
+                    </ul>
+
+                    <h2>那国内访客怎么办</h2>
+                    <p>现在的评论区是 giscus，能用的前提是访客自己能访问 GitHub API。对没有代理的国内访客，输入框能看见、但发不出去。</p>
+
+                    <p>如果要让所有人零门槛留言，只有换成不需要 GitHub 的评论系统，比如 Twikoo 或 Waline——它们需要一个后端（Netlify、腾讯云 CloudBase 或自己的服务器）。我这个博客暂时没上，等真的有人抱怨再说。</p>
+
+                    <p>至少现在，评论功能是活的，而且我知道它为什么活、什么时候会死。</p>
+                </div>
+
+                <footer class="post-footer">
+                    <a href="../index.html">← 回到首页</a>
+                    <a href="../archive.html">全部归档 →</a>
+                </footer>
+            </article>
+        </main>
+    </div>
+
+    <script src="../vendor/highlight.min.js"></script>
+    <script src="../js/site-config.js"></script>
+    <script src="../js/posts.js"></script>
+    <script src="../js/site.js"></script>
+</body>
+
+</html>
