@@ -142,11 +142,13 @@ comments: { provider: 'auto' }   // auto | twikoo | utterances | giscus | none
 
 - `issueTerm: 'pathname'`：utterances 按文章路径对应 issue，不用手动建。
 - 本地 `file://` 预览不加载评论（会提示），要看得用 http 起服务或直接看线上。
+- **giscus 说明**：浏览器只连 `giscus.app`，GitHub 数据由 giscus 服务端代取，所以**不受 `api.github.com` 被墙影响**；
+  但发评论仍需 GitHub 账号登录。
 - **utterances 空白 / 一直加载不出来**：它在浏览器里要访问 `api.github.com`。
   国内网络常常连不上；装了 Steam++ / Watt Toolkit 之类加速器的，会把这个域名劫持到本机。
   页面会在 8 秒后给出提示和 Issues 直达链接。修法是关掉 GitHub 加速，或从 hosts 里去掉 `api.github.com`。
 - 想换 giscus：把 `provider` 改成 `giscus`，填 `repoId` / `categoryId`，并开启 Discussions。
-  注意 giscus 同样依赖 `api.github.com`。
+  giscus 不依赖浏览器访问 `api.github.com`。
 
 ## 部署
 

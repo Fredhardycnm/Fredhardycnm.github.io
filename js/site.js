@@ -393,6 +393,11 @@
         if (provider === 'twikoo') {
             return '评论没加载出来。检查 <code>js/site-config.js</code> 里的 <code>twikoo.envId</code> 是否填对（部署步骤见 README）。';
         }
+        if (provider === 'giscus') {
+            return '评论没加载出来。<br>' +
+                '先去仓库 Settings 确认 <b>Discussions</b> 已开启、<a href="https://github.com/apps/giscus" target="_blank" rel="noopener">giscus App</a> 已授权本仓库；' +
+                '再确认 <code>giscus.app</code> 能打开（这是它唯一需要连的域名，不依赖 <code>api.github.com</code>）。';
+        }
         return '评论暂时没加载出来。<br>' +
             '常见原因是 <b>api.github.com 访问不了</b>：国内网络被墙，或者装了 Steam++ / Watt Toolkit 之类的 GitHub 加速器，把域名劫持到了本机。<br>' +
             '可以先去 <a href="https://github.com/Fredhardycnm/Fredhardycnm.github.io/issues" target="_blank" rel="noopener">GitHub Issues</a> 留言；' +
