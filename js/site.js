@@ -149,6 +149,8 @@
             '<a href="' + esc(url('index.html')) + '"><img class="avatar" src="' +
             esc(url(SITE.avatar)) + '" alt="头像"></a>' +
             '<h1 class="site-name"><a href="' + esc(url('index.html')) + '">' + esc(SITE.title) + '</a></h1>' +
+            (SITE.motto ? '<p class="site-motto">' + esc(SITE.motto) + '</p>' : '') +
+            (SITE.badge ? '<span class="site-badge">' + esc(SITE.badge) + '</span>' : '') +
             '<p class="site-desc">' + esc(SITE.description) + '</p>' +
             '<ul class="side-nav">' + navHtml + '</ul>' +
             statsHtml +

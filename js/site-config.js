@@ -2,6 +2,8 @@
 window.SITE = {
     title: '夕颜韵白',
     subtitle: '记录 · 逆向 · 安全',
+    motto: '先让它跑起来，再让它跑对。',
+    badge: 'AI 含量 1024%',
     avatar: 'images/12OIP-C.jpg',
     description: '那些滑溜溜和黏糊糊的东西，带你来到了这世界的角落。',
     nav: [
