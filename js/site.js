@@ -389,6 +389,72 @@
         initCopyButtons(body);
     }
 
+    function watchComments(host) {
+        var started = Date.now();
+        var hint = el('p', 'comments-hint');
+        hint.innerHTML = '评论暂时没加载出来。<br>' +
+            '常见原因是 <b>api.github.com 访问不了</b>：国内网络被墙，或者装了 Steam++ / Watt Toolkit 之类的 GitHub 加速器，把域名劫持到了本机。<br>' +
+            '可以先去 <a href="https://github.com/Fredhardycnm/Fredhardycnm.github.io/issues" target="_blank" rel="noopener">GitHub Issues</a> 留言；' +
+            '装了加速器的，把 <code>api.github.com</code> 从 hosts 里去掉或加白名单，刷新即可。';
+
+        var check = function () {
+            if (!document.body.contains(host)) return;
+            var f = host.querySelector('iframe');
+            var h = f ? f.getBoundingClientRect().height : 0;
+            if (h > 60) {
+                if (hint.parentNode) hint.parentNode.removeChild(hint);
+                return;
+            }
+            if (Date.now() - started > 8000 && !hint.parentNode) {
+                host.appendChild(hint);
+            }
+            if (Date.now() - started < 40000) setTimeout(check, 1500);
+        };
+        setTimeout(check, 2000);
+    }
+
+    /* ---------------- 访问统计 ----------------
+     * 直接请求 busuanzi 的接口，结果缓存在 sessionStorage：
+     * 同一标签页里翻页不会再 +1，只有新开标签页 / 隔太久才重新取。
+     */
+    function initVisitStats() {
+        var pvEl = document.getElementById('busuanzi_site_pv');
+        var uvEl = document.getElementById('busuanzi_site_uv');
+        if (!pvEl && !uvEl) return;
+
+        var KEY = 'xyyb_visit';
+        var TTL = 30 * 60 * 1000;
+
+        // 只认纯数字，接口异常时返回的是中文提示，不能往页面上贴
+        var paint = function (data) {
+            if (!data) return false;
+            var pv = String(data.busuanzi_site_pv === undefined ? '' : data.busuanzi_site_pv);
+            var uv = String(data.busuanzi_site_uv === undefined ? '' : data.busuanzi_site_uv);
+            var okPv = /^\d+$/.test(pv);
+            var okUv = /^\d+$/.test(uv);
+            if (pvEl && okPv) pvEl.textContent = pv;
+            if (uvEl && okUv) uvEl.textContent = uv;
+            return okPv && okUv;
+        };
+
+        var cached = null;
+        try { cached = JSON.parse(sessionStorage.getItem(KEY) || 'null'); } catch (e) { }
+        if (cached && cached.t && (Date.now() - cached.t) < TTL && paint(cached.d)) {
+            return;
+        }
+
+        if (!window.fetch) return;
+        fetch('https://cdn.busuanzi.cc/api.php', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ url: location.href, referrer: document.referrer || '' })
+        }).then(function (r) { return r.json(); }).then(function (d) {
+            if (paint(d)) {
+                try { sessionStorage.setItem(KEY, JSON.stringify({ t: Date.now(), d: d })); } catch (e) { }
+            }
+        }).catch(function () { });
+    }
+
     /* ---------------- 评论区 ---------------- */
     function initComments() {
         var cfg = SITE.comments || {};
@@ -418,6 +484,7 @@
             s.setAttribute('issue-term', cfg.issueTerm || 'pathname');
             s.setAttribute('theme', cfg.theme || 'github-light');
             host.appendChild(s);
+            watchComments(host);
             return;
         }
 
@@ -436,6 +503,7 @@
             gs.setAttribute('data-theme', g.theme || 'light');
             gs.setAttribute('data-lang', g.lang || 'zh-CN');
             host.appendChild(gs);
+            watchComments(host);
             return;
         }
 
@@ -447,6 +515,7 @@
         initLoader();
         buildSidebar();
         initMobileNav();
+        initVisitStats();
 
         var page = currentPage();
         if (page === 'home') renderPostList();

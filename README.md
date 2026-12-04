@@ -90,12 +90,16 @@ socials: [
 
 ## 访问统计
 
-侧栏底部「访问 x · 访客 y」，用的是 [busuanzi](https://cdn.busuanzi.cc) 的镜像脚本，
-数据通过 POST `https://cdn.busuanzi.cc/api.php` 写入并回填到 `#busuanzi_site_pv` / `#busuanzi_site_uv`。
+侧栏底部「访问 x · 访客 y」，数据来自 [busuanzi](https://cdn.busuanzi.cc) 的镜像接口
+（`POST https://cdn.busuanzi.cc/api.php`）。
 
-- 脚本在每个页面 `</body>` 前，必须放在 `js/site.js` **之后**（侧栏先渲染，数字才有地方填）。
-- 换统计服务：改 `js/site.js` 里 `buildSidebar` 的 `.side-visits` 两段 span 即可。
-- 第三方服务挂掉时会一直显示「—」，不影响页面。
+- 由 `js/site.js` 的 `initVisitStats()` 直接请求，**不再用第三方脚本标签**。
+- 结果缓存在 `sessionStorage`（30 分钟）：同一标签页里翻页不会重复计数，
+  只有新开标签页或超过 30 分钟才重新取一次。
+- 只接受纯数字，接口异常时显示「—」，不会把错误文字贴到页面上。
+- 接口对 `localhost` 会返回「域名/IP已被禁用」，所以本地预览看不到数字，线上正常。
+- 换统计服务：改 `initVisitStats()` 和 `.side-visits` 两段 span 即可。
+
 
 ## 评论区
 
@@ -110,8 +114,12 @@ socials: [
 
 - `issueTerm: 'pathname'` 表示按文章路径对应 issue，不用手动建。
 - 本地 `file://` 预览不加载评论（会提示），要看得用 http 起服务或直接看线上。
+- **评论区空白 / 一直加载不出来**：utterances 在浏览器里要访问 `api.github.com`。
+  国内网络常常连不上，装了 Steam++ / Watt Toolkit 之类加速器的，会把 `api.github.com`
+  劫持到本机导致请求失败。页面会在 8 秒后显示提示并给出 Issues 直达链接。
+  修法是：关掉 GitHub 加速，或把 `api.github.com` 从 hosts 里去掉。
 - 想换 giscus：把 `provider` 改成 `giscus`，填 `repoId` / `categoryId`（在 <https://giscus.app> 生成），
-  并在仓库 Settings → General 里勾上 Discussions。
+  并在仓库 Settings → General 里勾上 Discussions。注意 giscus 同样要访问 `api.github.com`。
 
 ## 部署
 

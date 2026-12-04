@@ -1175,3 +1175,16 @@ img {
     background: rgba(0, 0, 0, .02);
     border-radius: 8px;
 }
+
+
+.comments-hint code {
+    padding: 1px 5px;
+    border-radius: 3px;
+    background: rgba(0, 0, 0, .05);
+    font-size: 11.5px;
+    font-family: var(--mono);
+}
+
+.comments-hint a {
+    color: var(--accent);
+}
