@@ -389,32 +389,46 @@
         initCopyButtons(body);
     }
 
-    function watchComments(host) {
-        var started = Date.now();
-        var hint = el('p', 'comments-hint');
-        hint.innerHTML = '评论暂时没加载出来。<br>' +
+    function commentFailHint(provider) {
+        if (provider === 'twikoo') {
+            return '评论没加载出来。检查 <code>js/site-config.js</code> 里的 <code>twikoo.envId</code> 是否填对（部署步骤见 README）。';
+        }
+        return '评论暂时没加载出来。<br>' +
             '常见原因是 <b>api.github.com 访问不了</b>：国内网络被墙，或者装了 Steam++ / Watt Toolkit 之类的 GitHub 加速器，把域名劫持到了本机。<br>' +
             '可以先去 <a href="https://github.com/Fredhardycnm/Fredhardycnm.github.io/issues" target="_blank" rel="noopener">GitHub Issues</a> 留言；' +
             '装了加速器的，把 <code>api.github.com</code> 从 hosts 里去掉或加白名单，刷新即可。';
+    }
 
+    function watchComments(host, provider, isReady) {
+        var started = Date.now();
+        var hint = null;
         var check = function () {
             if (!document.body.contains(host)) return;
-            var f = host.querySelector('iframe');
-            var h = f ? f.getBoundingClientRect().height : 0;
-            if (h > 60) {
-                if (hint.parentNode) hint.parentNode.removeChild(hint);
+            if (isReady()) {
+                if (hint && hint.parentNode) hint.parentNode.removeChild(hint);
                 return;
             }
-            if (Date.now() - started > 8000 && !hint.parentNode) {
-                host.appendChild(hint);
+            if (Date.now() - started > 8000) {
+                if (!hint) {
+                    hint = el('p', 'comments-hint');
+                    hint.innerHTML = commentFailHint(provider);
+                }
+                if (!hint.parentNode) host.appendChild(hint);
             }
             if (Date.now() - started < 40000) setTimeout(check, 1500);
         };
         setTimeout(check, 2000);
     }
 
+    function iframeReady(host) {
+        return function () {
+            var f = host.querySelector('iframe');
+            return !!(f && f.getBoundingClientRect().height > 60);
+        };
+    }
+
     /* ---------------- 访问统计 ----------------
-     * 直接请求 busuanzi 的接口，结果缓存在 sessionStorage：
+     * 直接请求 busuanzi 接口，结果缓存在 sessionStorage：
      * 同一标签页里翻页不会再 +1，只有新开标签页 / 隔太久才重新取。
      */
     function initVisitStats() {
@@ -458,7 +472,11 @@
     /* ---------------- 评论区 ---------------- */
     function initComments() {
         var cfg = SITE.comments || {};
-        var provider = cfg.provider || 'none';
+        var provider = cfg.provider || 'auto';
+        // auto：配了 Twikoo 后端就用 Twikoo，否则退回 utterances
+        if (provider === 'auto') {
+            provider = (SITE.twikoo && SITE.twikoo.envId) ? 'twikoo' : 'utterances';
+        }
         if (provider === 'none') return;
 
         var article = document.querySelector('.post');
@@ -475,6 +493,43 @@
             return;
         }
 
+        if (provider === 'twikoo') {
+            var tk = SITE.twikoo || {};
+            if (!tk.envId) {
+                host.innerHTML = '<p class="comments-hint">评论区已设为 Twikoo，但还没填后端地址（<code>twikoo.envId</code>），部署步骤见 README。</p>';
+                return;
+            }
+            var mount = function () {
+                var mountEl = el('div', 'twikoo');
+                host.appendChild(mountEl);
+                try {
+                    window.twikoo.init({
+                        envId: tk.envId,
+                        el: mountEl,
+                        path: tk.path || location.pathname,
+                        lang: tk.lang || 'zh-CN'
+                    });
+                } catch (e) {
+                    host.innerHTML = '<p class="comments-hint">Twikoo 初始化失败：' +
+                        esc(e && e.message ? e.message : '未知错误') + '</p>';
+                    return;
+                }
+                watchComments(host, 'twikoo', function () {
+                    return !!host.querySelector('.tk-comments') || (host.textContent || '').trim().length > 30;
+                });
+            };
+            if (window.twikoo) { mount(); return; }
+            var ts = document.createElement('script');
+            ts.src = url('vendor/twikoo.min.js');
+            ts.async = true;
+            ts.onload = mount;
+            ts.onerror = function () {
+                host.innerHTML = '<p class="comments-hint">Twikoo 前端脚本加载失败（vendor/twikoo.min.js）。</p>';
+            };
+            document.head.appendChild(ts);
+            return;
+        }
+
         if (provider === 'utterances') {
             var s = document.createElement('script');
             s.src = 'https://utteranc.es/client.js';
@@ -484,7 +539,7 @@
             s.setAttribute('issue-term', cfg.issueTerm || 'pathname');
             s.setAttribute('theme', cfg.theme || 'github-light');
             host.appendChild(s);
-            watchComments(host);
+            watchComments(host, 'utterances', iframeReady(host));
             return;
         }
 
@@ -503,7 +558,7 @@
             gs.setAttribute('data-theme', g.theme || 'light');
             gs.setAttribute('data-lang', g.lang || 'zh-CN');
             host.appendChild(gs);
-            watchComments(host);
+            watchComments(host, 'giscus', iframeReady(host));
             return;
         }
 

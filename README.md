@@ -103,23 +103,50 @@ socials: [
 
 ## 评论区
 
-默认用 **utterances**（基于 GitHub Issues），配置在 `js/site-config.js` 的 `comments`。
+支持三种后端，配置在 `js/site-config.js`：
 
-**启用需要一次性操作**（只能由仓库所有者点）：
+```js
+comments: { provider: 'auto' }   // auto | twikoo | utterances | giscus | none
+```
 
-1. 打开 <https://github.com/apps/utterances>，点 Install，选中 `Fredhardycnm.github.io` 仓库。
-2. 推送上 GitHub Pages，打开任意文章页，评论区会自动出现。
+`auto` 的规则：`twikoo.envId` 填了就用 Twikoo，没填就用 utterances。
 
-说明：
+### 方案对比（实测中国大陆可达性）
 
-- `issueTerm: 'pathname'` 表示按文章路径对应 issue，不用手动建。
+| 方案 | 大陆访问 | 门槛 | 备注 |
+| --- | --- | --- | --- |
+| **Twikoo**（Netlify + MongoDB Atlas） | 好 | 要注册两个免费账号 | 官方评级 ★★★★☆，推荐 |
+| utterances / giscus | 差 | 装 GitHub App | 依赖 `api.github.com`，国内常打不开 |
+| Vercel 部署 | 不可用 | — | `*.vercel.app` 域名被污染，解析到境外假 IP |
+| Cloudflare Workers / Pages | 不可用 | — | `*.workers.dev`、`*.pages.dev` 同样被污染 |
+| 腾讯云 CloudBase | 好 | 付费套餐（19.9/月） | 免费版不能加跨域白名单 |
+
+### 部署 Twikoo（约 10–15 分钟）
+
+1. **数据库**：注册 [MongoDB Atlas](https://cloud.mongodb.com)，建一个免费的 **M0** 集群；
+   创建数据库用户并记下密码；Network Access 里允许 `0.0.0.0/0`（或你的 Netlify 出口 IP）。
+   拿到连接串：`mongodb+srv://<user>:<password>@<cluster>.mongodb.net/twikoo`
+2. **云函数**：登录 [Netlify](https://app.netlify.com)，`Add new site` → `Import an existing project`
+   → 选 GitHub 仓库 `twikoojs/twikoo-netlify`。
+3. 在 Site settings → Environment variables 里加一条：`MONGODB_URI` = 上面那串连接串。
+4. Deploy，等构建完，函数地址就是：
+   `https://<你的站点名>.netlify.app/.netlify/functions/twikoo`
+5. 把这个地址填进 `js/site-config.js` 的 `twikoo.envId`，提交推送。之后所有文章页自动用 Twikoo。
+6. 管理后台：浏览器打开 `<函数地址>/ui`，第一次会让你设置管理密码。
+
+> 有自己服务器的话，Twikoo 用 Docker/宝塔部署会更快，见 <https://twikoo.js.org/backend.html>。
+
+前端脚本已经本地化（`vendor/twikoo.min.js`），不依赖 CDN。
+
+### 其他
+
+- `issueTerm: 'pathname'`：utterances 按文章路径对应 issue，不用手动建。
 - 本地 `file://` 预览不加载评论（会提示），要看得用 http 起服务或直接看线上。
-- **评论区空白 / 一直加载不出来**：utterances 在浏览器里要访问 `api.github.com`。
-  国内网络常常连不上，装了 Steam++ / Watt Toolkit 之类加速器的，会把 `api.github.com`
-  劫持到本机导致请求失败。页面会在 8 秒后显示提示并给出 Issues 直达链接。
-  修法是：关掉 GitHub 加速，或把 `api.github.com` 从 hosts 里去掉。
-- 想换 giscus：把 `provider` 改成 `giscus`，填 `repoId` / `categoryId`（在 <https://giscus.app> 生成），
-  并在仓库 Settings → General 里勾上 Discussions。注意 giscus 同样要访问 `api.github.com`。
+- **utterances 空白 / 一直加载不出来**：它在浏览器里要访问 `api.github.com`。
+  国内网络常常连不上；装了 Steam++ / Watt Toolkit 之类加速器的，会把这个域名劫持到本机。
+  页面会在 8 秒后给出提示和 Issues 直达链接。修法是关掉 GitHub 加速，或从 hosts 里去掉 `api.github.com`。
+- 想换 giscus：把 `provider` 改成 `giscus`，填 `repoId` / `categoryId`，并开启 Discussions。
+  注意 giscus 同样依赖 `api.github.com`。
 
 ## 部署
 

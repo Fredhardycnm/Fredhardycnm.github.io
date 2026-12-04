@@ -17,12 +17,19 @@ window.SITE = {
     ],
     footer: '© 2026 夕颜韵白',
 
-    // 评论：utterances（基于 GitHub Issues，需要在仓库上装一次 App，见 README）
+    // 评论：auto = 配了 Twikoo 就用 Twikoo，否则用 utterances（GitHub Issues）
     comments: {
-        provider: 'utterances',                       // utterances | giscus | none
+        provider: 'auto',                             // auto | twikoo | utterances | giscus | none
         repo: 'Fredhardycnm/Fredhardycnm.github.io',
         issueTerm: 'pathname',                        // pathname | url | title | og:title
         theme: 'github-light'
+    },
+
+    // Twikoo 后端（国内访问最稳的方案，部署步骤见 README）
+    // 部署完把 envId 填成 https://<你的站点>.netlify.app/.netlify/functions/twikoo
+    twikoo: {
+        envId: '',
+        lang: 'zh-CN'
     },
 
     // 想换成 giscus（评论区在 Discussions 里）就把上面 provider 改成 giscus 并填下面两项
