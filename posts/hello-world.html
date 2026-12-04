@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#f1efec">
+    <meta name="description" content="新家落成，一些关于这个站的说明。">
+    <title>你好，世界 · 夕颜韵白</title>
+    <link rel="icon" type="image/png" href="../images/favicon.png">
+    <link rel="stylesheet" href="../css/site.css">
+    <link rel="stylesheet" href="../vendor/highlight-light.css">
+</head>
+
+<body data-page="post" data-base="../">
+    <div id="loader">
+        <div class="loader-mark"></div>
+        <p>LOADING</p>
+    </div>
+
+    <div class="mobile-bar">
+        <span class="mb-title">夕颜韵白</span>
+        <button class="menu-btn" aria-label="打开菜单">☰</button>
+    </div>
+    <div class="mask"></div>
+
+    <div class="layout">
+        <aside class="sidebar" id="sidebar"></aside>
+
+        <main class="content post-page">
+            <article class="card post">
+                <header class="post-header">
+                    <h1>你好，世界</h1>
+                    <div class="post-meta">
+                        <time datetime="2026-12-05">2026-12-05</time>
+                        <span class="dot">·</span>
+                        <a class="tag" href="../archive.html?tag=%E9%9A%8F%E7%AC%94">随笔</a>
+                        <a class="tag" href="../archive.html?tag=%E5%BC%80%E5%A7%8B">开始</a>
+                    </div>
+                </header>
+
+                <div class="post-body">
+                    <p>新家落成了。之前那个页面更像一个导航站，东西堆得太多，反而没法好好写字。现在换成了这套版式：左边常驻，右边写字，文章单独成页。</p>
+
+                    <p>这个博客会放这几类东西：</p>
+                    <ul>
+                        <li>逆向分析的过程和踩过的坑</li>
+                        <li>免杀、对抗相关的笔记</li>
+                        <li>Web 和一些杂项</li>
+                        <li>纯粹想记下来的碎碎念</li>
+                    </ul>
+
+                    <h2>这个站是怎么搭的</h2>
+                    <p>没有用 Hexo 或者 Jekyll，也不需要装什么构建工具。文章就是一个一个的 HTML 文件，放在 <code>posts/</code> 目录里，页面顶部的侧边栏和导航由 <code>js/site.js</code> 统一渲染，所以改一次配置，所有页面一起变。</p>
+
+                    <p>写文章的时候，正文部分从 <code>&lt;div class="post-body"&gt;</code> 开始写就行，标题、日期、标签按模板填。</p>
+
+                    <pre><code class="language-html">&lt;div class="post-body"&gt;
+    &lt;p&gt;正文从这里开始。&lt;/p&gt;
+    &lt;h2&gt;一个小标题&lt;/h2&gt;
+    &lt;pre&gt;&lt;code class="language-python"&gt;print("hello")&lt;/code&gt;&lt;/pre&gt;
+&lt;/div&gt;</code></pre>
+
+                    <h2>代码块长什么样</h2>
+                    <p>带语言标记的代码块会自动高亮，右上角有复制按钮（鼠标移上去才出现）。</p>
+
+                    <pre><code class="language-python">def check(path):
+    """一个没什么用的示例函数"""
+    with open(path, "rb") as f:
+        head = f.read(2)
+    if head == b"MZ":
+        return "PE"
+    return "unknown"</code></pre>
+
+                    <h3>表格和引用</h3>
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>项目</th>
+                                <th>说明</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td>正文宽度</td>
+                                <td>820px，长文读起来不累</td>
+                            </tr>
+                            <tr>
+                                <td>侧边栏</td>
+                                <td>280px，固定不滚</td>
+                            </tr>
+                        </tbody>
+                    </table>
+
+                    <blockquote>
+                        <p>事已至此，先吃饭吧。</p>
+                    </blockquote>
+
+                    <h2>后面要做的</h2>
+                    <p>先把文章补齐，再考虑搜索、标签页这些。站是给自己看的，不着急。</p>
+                </div>
+
+                <footer class="post-footer">
+                    <a href="../index.html">← 回到首页</a>
+                    <a href="../archive.html">全部归档 →</a>
+                </footer>
+            </article>
+        </main>
+    </div>
+
+    <script src="../vendor/highlight.min.js"></script>
+    <script src="../js/site-config.js"></script>
+    <script src="../js/posts.js"></script>
+    <script src="../js/site.js"></script>
+    <script src="https://cdn.busuanzi.cc/busuanzi/3.6.9/busuanzi.min.js"></script>
+</body>
+
+</html>

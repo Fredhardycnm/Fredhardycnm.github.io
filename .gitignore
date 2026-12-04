@@ -1,0 +1,5 @@
+legacy/
+_shot*.html
+*.bak
+Thumbs.db
+.DS_Store
