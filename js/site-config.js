@@ -31,7 +31,7 @@ window.SITE = {
         repo: 'Fredhardycnm/Fredhardycnm.github.io',
         repoId: 'R_kgDOOdLung',
         category: 'General',
-        categoryId: '',
+        categoryId: 'DIC_kwDOOdLuns4DMq6m',
         mapping: 'pathname',
         theme: 'light',
         lang: 'zh-CN'
