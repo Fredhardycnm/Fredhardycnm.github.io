@@ -545,20 +545,59 @@
 
         if (provider === 'giscus') {
             var g = SITE.giscus || {};
-            var gs = document.createElement('script');
-            gs.src = 'https://giscus.app/client.js';
-            gs.async = true;
-            gs.setAttribute('crossorigin', 'anonymous');
-            gs.setAttribute('data-repo', g.repo || '');
-            gs.setAttribute('data-repo-id', g.repoId || '');
-            gs.setAttribute('data-category', g.category || '');
-            gs.setAttribute('data-category-id', g.categoryId || '');
-            gs.setAttribute('data-mapping', g.mapping || 'pathname');
-            gs.setAttribute('data-reactions-enabled', '1');
-            gs.setAttribute('data-theme', g.theme || 'light');
-            gs.setAttribute('data-lang', g.lang || 'zh-CN');
-            host.appendChild(gs);
-            watchComments(host, 'giscus', iframeReady(host));
+            if (!g.repo || !g.repoId) {
+                host.innerHTML = '<p class="comments-hint">giscus 配置不完整：需要 <code>repo</code> 和 <code>repoId</code>。</p>';
+                return;
+            }
+
+            var mountGiscus = function (categoryId) {
+                var gs = document.createElement('script');
+                gs.src = 'https://giscus.app/client.js';
+                gs.async = true;
+                gs.setAttribute('crossorigin', 'anonymous');
+                gs.setAttribute('data-repo', g.repo);
+                gs.setAttribute('data-repo-id', g.repoId);
+                gs.setAttribute('data-category', g.category || 'General');
+                gs.setAttribute('data-category-id', categoryId);
+                gs.setAttribute('data-mapping', g.mapping || 'pathname');
+                gs.setAttribute('data-reactions-enabled', '1');
+                gs.setAttribute('data-theme', g.theme || 'light');
+                gs.setAttribute('data-lang', g.lang || 'zh-CN');
+                host.appendChild(gs);
+                watchComments(host, 'giscus', iframeReady(host));
+            };
+
+            if (g.categoryId) {
+                mountGiscus(g.categoryId);
+                return;
+            }
+
+            // 没填分类 ID：先试着从 giscus 的接口自动取一个
+            var api = 'https://giscus.app/api/discussions/categories?repo=' +
+                encodeURIComponent(g.repo) + '&repoId=' + encodeURIComponent(g.repoId);
+            fetch(api, { headers: { 'Accept': 'application/json' } })
+                .then(function (r) {
+                    if (!r.ok) throw new Error('HTTP ' + r.status);
+                    return r.json();
+                })
+                .then(function (data) {
+                    var arr = (data && data.categories) ? data.categories : (Array.isArray(data) ? data : []);
+                    var pick = null;
+                    for (var i = 0; i < arr.length; i++) {
+                        if (arr[i].name === (g.category || 'General')) { pick = arr[i]; break; }
+                    }
+                    if (!pick && arr.length) pick = arr[0];
+                    if (!pick || !(pick.id || pick.node_id)) throw new Error('没有可用分类');
+                    mountGiscus(pick.id || pick.node_id);
+                })
+                .catch(function () {
+                    host.innerHTML = '<p class="comments-hint">' +
+                        'giscus 还差一个分类 ID。按这三步做完，刷新本页会自动补上：<br>' +
+                        '1. 仓库 <b>Settings → General → Features</b> 勾选 <b>Discussions</b><br>' +
+                        '2. 打开 <a href="https://github.com/apps/giscus" target="_blank" rel="noopener">giscus App</a>，Install，选中 <code>' + esc(g.repo) + '</code><br>' +
+                        '3. 回本页刷新（或去 <a href="https://giscus.app/zh-CN" target="_blank" rel="noopener">giscus.app</a> 生成 ID 填进 js/site-config.js）' +
+                        '</p>';
+                });
             return;
         }
 

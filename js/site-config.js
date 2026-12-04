@@ -17,29 +17,29 @@ window.SITE = {
     ],
     footer: '© 2026 夕颜韵白',
 
-    // 评论：auto = 配了 Twikoo 就用 Twikoo，否则用 utterances（GitHub Issues）
+    // 评论：giscus（GitHub Discussions）| twikoo（国内可用）| utterances | none | auto
     comments: {
-        provider: 'auto',                             // auto | twikoo | utterances | giscus | none
+        provider: 'giscus',
         repo: 'Fredhardycnm/Fredhardycnm.github.io',
-        issueTerm: 'pathname',                        // pathname | url | title | og:title
-        theme: 'github-light'
+        issueTerm: 'pathname',                        // utterances 用
+        theme: 'github-light'                         // utterances 用
     },
 
-    // Twikoo 后端（国内访问最稳的方案，部署步骤见 README）
-    // 部署完把 envId 填成 https://<你的站点>.netlify.app/.netlify/functions/twikoo
-    twikoo: {
-        envId: '',
-        lang: 'zh-CN'
-    },
-
-    // 想换成 giscus（评论区在 Discussions 里）就把上面 provider 改成 giscus 并填下面两项
+    // giscus：仓库必须开 Discussions，并装过 giscus App
+    // categoryId 留空时会自动从 giscus 接口取，也可以去 https://giscus.app/zh-CN 生成后填死
     giscus: {
         repo: 'Fredhardycnm/Fredhardycnm.github.io',
-        repoId: '',
-        category: 'Announcements',
+        repoId: 'R_kgDOOdLung',
+        category: 'General',
         categoryId: '',
         mapping: 'pathname',
         theme: 'light',
         lang: 'zh-CN'
-    }
+    },
+
+    // Twikoo 后端（国内访问最稳的方案，部署步骤见 README）
+    twikoo: {
+        envId: '',
+        lang: 'zh-CN'
+    },
 };
