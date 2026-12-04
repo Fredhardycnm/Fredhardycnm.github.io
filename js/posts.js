@@ -6,11 +6,11 @@
  */
 window.POSTS = [
     {
-        title: '给静态博客装评论区，我踩了三个坑',
+        title: '评论区折腾记',
         slug: 'comment-system',
         date: '2026-12-05',
         tags: ['博客', '前端', '踩坑'],
-        excerpt: 'utterances 空白、giscus 发不出去，最后定位到 hosts 劫持引发的 loopback 私有网络拦截。附几个托管平台的可达性实测。'
+        excerpt: 'utterances 白屏、giscus 发不出去，折腾半天才发现是 Steam++ 的 hosts 加速把 GitHub 指到了本机。'
     },
     {
         title: '你好，世界',
