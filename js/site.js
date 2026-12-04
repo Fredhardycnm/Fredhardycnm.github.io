@@ -572,32 +572,14 @@
                 return;
             }
 
-            // 没填分类 ID：先试着从 giscus 的接口自动取一个
-            var api = 'https://giscus.app/api/discussions/categories?repo=' +
-                encodeURIComponent(g.repo) + '&repoId=' + encodeURIComponent(g.repoId);
-            fetch(api, { headers: { 'Accept': 'application/json' } })
-                .then(function (r) {
-                    if (!r.ok) throw new Error('HTTP ' + r.status);
-                    return r.json();
-                })
-                .then(function (data) {
-                    var arr = (data && data.categories) ? data.categories : (Array.isArray(data) ? data : []);
-                    var pick = null;
-                    for (var i = 0; i < arr.length; i++) {
-                        if (arr[i].name === (g.category || 'General')) { pick = arr[i]; break; }
-                    }
-                    if (!pick && arr.length) pick = arr[0];
-                    if (!pick || !(pick.id || pick.node_id)) throw new Error('没有可用分类');
-                    mountGiscus(pick.id || pick.node_id);
-                })
-                .catch(function () {
-                    host.innerHTML = '<p class="comments-hint">' +
-                        'giscus 还差一个分类 ID。按这三步做完，刷新本页会自动补上：<br>' +
-                        '1. 仓库 <b>Settings → General → Features</b> 勾选 <b>Discussions</b><br>' +
-                        '2. 打开 <a href="https://github.com/apps/giscus" target="_blank" rel="noopener">giscus App</a>，Install，选中 <code>' + esc(g.repo) + '</code><br>' +
-                        '3. 回本页刷新（或去 <a href="https://giscus.app/zh-CN" target="_blank" rel="noopener">giscus.app</a> 生成 ID 填进 js/site-config.js）' +
-                        '</p>';
-                });
+            // 分类 ID 为空：giscus 的接口只允许自家域名跨域，浏览器拿不到，只能手填
+            host.innerHTML = '<p class="comments-hint">' +
+                'giscus 还差一个分类 ID，两步就能启用：<br>' +
+                '1. 仓库 <b>Settings → General → Features</b> 勾选 <b>Discussions</b><br>' +
+                '2. 打开 <a href="https://github.com/apps/giscus" target="_blank" rel="noopener">giscus App</a>，点 Install，选中 <code>' + esc(g.repo) + '</code><br>' +
+                '做完把截图或「好了」发我，我把分类 ID 填进 <code>js/site-config.js</code>；' +
+                '你也可以自己去 <a href="https://giscus.app/zh-CN" target="_blank" rel="noopener">giscus.app</a> 生成后填。' +
+                '</p>';
             return;
         }
 
