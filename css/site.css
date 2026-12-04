@@ -1188,3 +1188,18 @@ img {
 .comments-hint a {
     color: var(--accent);
 }
+
+
+.comments-note {
+    margin: 0 0 14px;
+    padding: 10px 14px;
+    border-radius: 8px;
+    background: rgba(60, 141, 188, .07);
+    color: #6b7785;
+    font-size: 12.5px;
+    line-height: 1.8;
+}
+
+.comments-note b {
+    color: var(--accent);
+}

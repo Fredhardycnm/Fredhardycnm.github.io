@@ -556,6 +556,9 @@
             }
 
             var mountGiscus = function (categoryId) {
+                var note = el('p', 'comments-note');
+                note.innerHTML = '评论需要 <b>GitHub 账号</b>：先点下方绿色的「使用 GitHub 登录」完成授权，输入框才会变成可发送。';
+                host.appendChild(note);
                 var gs = document.createElement('script');
                 gs.src = 'https://giscus.app/client.js';
                 gs.async = true;
