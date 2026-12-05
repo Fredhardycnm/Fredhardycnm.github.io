@@ -21,7 +21,7 @@ window.SITE = {
     socials: [
         { name: 'Bilibili', url: 'https://space.bilibili.com/2110419498', img: 'images/icons/bilibili.png' },
         { name: 'GitHub', url: 'https://github.com/Fredhardycnm', img: 'images/icons/github.png' },
-        { name: '邮箱', url: 'mailto:fredhardycnm@outlook.com', img: 'images/icons/mail.png' }
+        { name: '邮箱', url: 'mailto:wsdamwsu@163.com', img: 'images/icons/mail.png' }
     ],
     footer: '© 2026 夕颜韵白',
 
