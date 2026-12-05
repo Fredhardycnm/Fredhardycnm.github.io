@@ -110,6 +110,12 @@
     }
 
     /* ---------------- 侧边栏 ---------------- */
+    function pickMotto() {
+        var list = SITE.mottoList || [];
+        if (list.length) return list[Math.floor(Math.random() * list.length)];
+        return SITE.motto || '';
+    }
+
     function buildSidebar() {
         var side = document.getElementById('sidebar');
         if (!side) return;
@@ -145,11 +151,13 @@
             '<div class="stat"><b>' + distinctCount(years) + '</b><span>年份</span></div>' +
             '</div>';
 
+        var motto = pickMotto();
+
         side.innerHTML =
             '<a href="' + esc(url('index.html')) + '"><img class="avatar" src="' +
             esc(url(SITE.avatar)) + '" alt="头像"></a>' +
             '<h1 class="site-name"><a href="' + esc(url('index.html')) + '">' + esc(SITE.title) + '</a></h1>' +
-            (SITE.motto ? '<p class="site-motto">' + esc(SITE.motto) + '</p>' : '') +
+            (motto ? '<p class="site-motto">' + esc(motto) + '</p>' : '') +
             (SITE.badge ? '<span class="site-badge">' + esc(SITE.badge) + '</span>' : '') +
             '<p class="site-desc">' + esc(SITE.description) + '</p>' +
             '<ul class="side-nav">' + navHtml + '</ul>' +

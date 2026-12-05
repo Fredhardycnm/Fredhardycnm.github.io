@@ -1206,10 +1206,12 @@ img {
 
 /* ---------- 名字下方的谚语 / 徽标 ---------- */
 .site-motto {
-    margin: 2px 0 0;
-    font-size: 12.5px;
+    margin: 4px auto 0;
+    max-width: 240px;
+    font-size: 12px;
+    line-height: 1.7;
     color: #8a8a8a;
-    letter-spacing: .04em;
+    letter-spacing: .02em;
 }
 
 .site-badge {

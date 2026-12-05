@@ -2,7 +2,13 @@
 window.SITE = {
     title: '夕颜韵白',
     subtitle: '记录 · 逆向 · 安全',
-    motto: '先让它跑起来，再让它跑对。',
+    // 每次打开页面随机抽一条显示
+    mottoList: [
+        '攻城略地千里奔腾展 RT 雄姿，防守如山万钧雷霆铸 BT 铁壁。',
+        '洞洞补补时时查查，处处谨谨慎慎；探探测测攻攻防防，年年岁岁安安全全。',
+        'Live off the Land —— 靠山吃山，靠水吃水。',
+        '过年大伙家里都吃什么馅的饺子呢？想吃 null 馅儿的饺子、error 馅儿的饺子和 NaN 馅儿的饺子。'
+    ],
     badge: 'AI 含量 1024%',
     avatar: 'images/12OIP-C.jpg',
     description: '拆过一些程序，也踩过不少坑。',
